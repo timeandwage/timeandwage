@@ -1,0 +1,19 @@
+# TimeAndWage
+
+> Free U.S. wage and hour calculators: time cards, hours and minutes, decimal hours, overtime (including the weighted regular rate), the no tax on overtime deduction and PTO accrual. Built and tested by Afzaal Zafar. Every legal or tax rule links to its official source (U.S. DOL, IRS, state law). Results are estimates, not payroll, tax or legal advice.
+
+## Calculators
+- [Time Card Calculator](https://timeandwage.com/): Free time card calculator: enter clock-in and clock-out times, lunch breaks and overnight shifts. Get weekly or biweekly totals, overtime and gross pay, then export to CSV or Excel.
+- [Hours and Minutes Calculator](https://timeandwage.com/hours-and-minutes-calculator/): Add and subtract hours and minutes, or find the time between two clock times. Totals keep counting past 24 hours and show as h:mm, decimal hours and minutes.
+- [Hours to Decimal Calculator](https://timeandwage.com/hours-to-decimal-calculator/): Convert hours and minutes to decimal hours for payroll, or decimal hours back to h:mm. Includes a 1–60 minute chart, the Excel formula and a pay-stub check.
+- [Overtime Calculator](https://timeandwage.com/overtime-calculator/): Calculate overtime pay at 1.5× or 2×, and include bonuses and shift differentials in the weighted regular rate that federal overtime rules require.
+- [No Tax on Overtime Calculator](https://timeandwage.com/no-tax-on-overtime-calculator/): Estimate the federal overtime deduction: only the half-time premium counts, capped at $12,500 ($25,000 joint) and reduced above $150,000 MAGI. See your real tax saving.
+- [PTO Calculator](https://timeandwage.com/pto-calculator/): Calculate PTO accrual per hour worked, per pay period or per year. Project your balance with an accrual cap and estimate the payout value of unused PTO.
+
+## Guides
+- [How to Calculate Hours Worked](https://timeandwage.com/guides/how-to-calculate-hours-worked/): Subtract clock-in from clock-out, remove unpaid breaks and divide minutes by 60. Worked examples, overnight shifts, which breaks are paid, and the Excel formula.
+
+## About
+- [About and author](https://timeandwage.com/about/)
+- [Methodology: sources and testing](https://timeandwage.com/methodology/)
+- [Contact](https://timeandwage.com/contact/)
