@@ -191,7 +191,7 @@ function toolActs(html) {
 
 function schema(p, faqs) {
   const org = { '@type': 'Organization', '@id': SITE + '/#org', name: 'TimeAndWage', url: SITE + '/', logo: SITE + '/android-chrome-512x512.png', founder: { '@id': SITE + '/about/#afzaal' } };
-  const person = { '@type': 'Person', '@id': SITE + '/about/#afzaal', name: 'Afzaal Zafar', url: SITE + '/about/', image: SITE + '/assets/img/afzaal-zafar.webp', jobTitle: 'Founder and editor', worksFor: { '@id': SITE + '/#org' } };
+  const person = { '@type': 'Person', '@id': SITE + '/about/#afzaal', name: 'Afzaal Zafar', url: SITE + '/about/', image: SITE + '/assets/img/afzaal-zafar.webp', jobTitle: 'Founder and editor', sameAs: ['https://www.linkedin.com/in/afzaalzafar/'], knowsAbout: ['Semantic SEO', 'AI search optimization', 'AI automation', 'Wage and hour calculations'], worksFor: { '@id': SITE + '/#org' } };
   const site = { '@type': 'WebSite', '@id': SITE + '/#website', name: 'TimeAndWage', url: SITE + '/', publisher: { '@id': SITE + '/#org' } };
   const g = [org, site];
   const url = SITE + p.url;
@@ -211,7 +211,7 @@ function schema(p, faqs) {
       author: { '@id': SITE + '/about/#afzaal' }, publisher: { '@id': SITE + '/#org' } });
     g.push(person);
   }
-  if (p.type === 'about') g.push({ '@type': 'AboutPage', url, mainEntity: { '@id': SITE + '/#org' } }, Object.assign({}, person, { description: 'Semantic SEO specialist who builds and tests the calculators on TimeAndWage.' }));
+  if (p.type === 'about') g.push({ '@type': 'AboutPage', url, mainEntity: { '@id': SITE + '/#org' } }, Object.assign({}, person, { description: 'Semantic SEO expert working in SEO, AI search optimization, AI automation and AI tools. Builds and tests the calculators on TimeAndWage.' }));
   if (p.type === 'contact') g.push({ '@type': 'ContactPage', url, mainEntity: { '@id': SITE + '/#org' } });
   if (faqs && faqs.length) g.push({ '@type': 'FAQPage', mainEntity: faqs.map((q) => ({ '@type': 'Question', name: q[0], acceptedAnswer: { '@type': 'Answer', text: q[1] } })) });
   return JSON.stringify({ '@context': 'https://schema.org', '@graph': g }).replace(/</g, '\\u003c');
