@@ -204,6 +204,26 @@
     if (c.componentDidMount) c.componentDidMount();
   };
 
+
+  /* liquid glass header: hide on scroll down, show on scroll up */
+  (function () {
+    var h = document.querySelector('header'); if (!h) return;
+    var last = window.scrollY, ticking = false;
+    function upd() {
+      var y = window.scrollY;
+      h.classList.toggle('tw-scrolled', y > 8);
+      if (Math.abs(y - last) > 6) {
+        if (y > last && y > 140 && !h.contains(document.activeElement)) h.classList.add('tw-hide');
+        else h.classList.remove('tw-hide');
+        last = y;
+      }
+      ticking = false;
+    }
+    window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(upd); } }, { passive: true });
+    h.addEventListener('focusin', function () { h.classList.remove('tw-hide'); });
+    upd();
+  })();
+
   /* contact form: open the visitor's email app */
   document.addEventListener('submit', function (e) {
     var f = e.target; if (!f.matches('[data-mailto]')) return;

@@ -1,0 +1,31 @@
+/* Liquid glass header */
+header{position:fixed!important;top:12px!important;left:50%;z-index:50!important;width:min(1240px,calc(100% - 24px));transform:translate(-50%,0);border-radius:22px;
+ border:1px solid rgba(255,255,255,.24)!important;
+ background:linear-gradient(135deg,rgba(0,84,251,.42) 0%,rgba(4,28,95,.58) 52%,rgba(4,28,95,.66) 100%)!important;
+ -webkit-backdrop-filter:blur(22px) saturate(185%) brightness(1.06);backdrop-filter:blur(22px) saturate(185%) brightness(1.06)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(255,255,255,.08),inset 0 0 28px rgba(126,170,255,.20),0 14px 36px rgba(4,28,95,.30),0 2px 8px rgba(4,28,95,.18);
+ transition:transform .5s cubic-bezier(.2,.8,.2,1),background .35s,box-shadow .35s;will-change:transform;overflow:hidden;isolation:isolate}
+header::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
+ background:radial-gradient(120% 150% at 12% -45%,rgba(255,255,255,.42),rgba(255,255,255,0) 48%),radial-gradient(90% 130% at 100% 150%,rgba(0,84,251,.45),rgba(0,84,251,0) 62%)}
+header::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
+ background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.16) 50%,transparent 62%);background-size:260% 100%;background-position:120% 0;animation:twSheen 9s ease-in-out infinite}
+@keyframes twSheen{0%,55%{background-position:120% 0}100%{background-position:-60% 0}}
+header>div{position:relative;max-width:none!important;padding:9px 10px 9px 18px!important}
+header.tw-scrolled{background:linear-gradient(135deg,rgba(0,72,226,.80) 0%,rgba(4,28,95,.86) 55%,rgba(4,28,95,.90) 100%)!important;-webkit-backdrop-filter:blur(24px) saturate(190%);backdrop-filter:blur(24px) saturate(190%)!important}
+header.tw-hide{transform:translate(-50%,calc(-100% - 28px))}
+header nav{gap:4px!important}
+header nav a{color:#D6DEF5!important;padding:8px 14px;border-radius:999px;transition:background .25s,color .25s,box-shadow .25s}
+header nav a:hover{background:rgba(255,255,255,.13);color:#fff!important}
+header nav a[style*="color:#fff"]:not(:last-child){color:#fff!important;background:rgba(255,255,255,.17);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(255,255,255,.06)}
+header nav a:last-child{margin-left:8px;padding:10px 18px!important;background:linear-gradient(180deg,#fff,#E6EDFF)!important;color:#041C5F!important;box-shadow:inset 0 1px 0 #fff,0 6px 18px rgba(0,84,251,.38)}
+header nav a:last-child:hover{background:linear-gradient(180deg,#FFE58A,#FCD34D)!important}
+header + section{padding-top:124px!important}
+header + main{padding-top:140px!important}
+@media (max-width:760px){
+ header{top:8px!important;width:calc(100% - 16px);border-radius:18px}
+ header>div{padding:10px 12px!important;gap:6px!important}
+ header nav a{padding:7px 12px}
+ header + section{padding-top:136px!important}
+ header + main{padding-top:150px!important}
+}
+@media (prefers-reduced-motion:reduce){header{transition:none}header::after{animation:none}}

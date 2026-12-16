@@ -217,7 +217,7 @@ function schema(p, faqs) {
   return JSON.stringify({ '@context': 'https://schema.org', '@graph': g }).replace(/</g, '\\u003c');
 }
 
-const CSS_HREF = '/assets/site.css?v=1', JS_HREF = '/assets/app.js?v=1';
+const CSS_HREF = '/assets/site.css?v=2', JS_HREF = '/assets/app.js?v=2';
 let siteCss = null;
 
 function head(p, ld) {
@@ -349,7 +349,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
 }
 `;
 fs.mkdirSync(OUT + 'assets', { recursive: true });
-fs.writeFileSync(OUT + 'assets/site.css', FONT_CSS + siteCss.trim() + EXTRA);
+fs.writeFileSync(OUT + 'assets/site.css', FONT_CSS + siteCss.trim() + EXTRA + fs.readFileSync(path.join(__dirname, 'header.css'), 'utf8'));
+fs.copyFileSync(path.join(__dirname, 'app.js'), OUT + 'assets/app.js');
 
 /* sitemap, robots, llms.txt */
 fs.writeFileSync(OUT + 'sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
