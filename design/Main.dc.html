@@ -25,7 +25,7 @@ a{color:#0047D6}a:hover{color:#00359E}
 @keyframes slide{to{background-position:-144px 0,-144px 0}}@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}@keyframes float{to{transform:translateY(-12px)}}
 @keyframes stamp{0%{opacity:0;transform:scale(1.7) rotate(-8deg)}7%{opacity:1;transform:scale(1) rotate(-3deg)}88%{opacity:1;transform:scale(1) rotate(-3deg)}100%{opacity:0;transform:scale(1) rotate(-3deg)}}
 @keyframes walk{from{left:0}to{left:100%}}@keyframes up{from{opacity:0;transform:translateY(18px)}}@keyframes open{from{opacity:0;transform:translateY(-6px)}}@keyframes pulse{50%{opacity:.35}}
-@supports (animation-timeline: view()){.rv{animation:up linear both;animation-timeline:view();animation-range:entry 0% cover 28%}}
+@supports (animation-timeline: view()){.rv{animation:up linear both;animation-timeline:view();animation-range:entry 0% entry 80%}}
 @media (prefers-reduced-motion: reduce){.ruler,.tick,.stamp,.cursor,.float1,.float2,.up,.open,.pulse,.rv{animation:none}.cursor{left:62%}.thumb,.bar,.ring,.lift,.arr{transition:none}}
 </style>
 </helmet>

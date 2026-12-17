@@ -217,7 +217,7 @@ function schema(p, faqs) {
   return JSON.stringify({ '@context': 'https://schema.org', '@graph': g }).replace(/</g, '\\u003c');
 }
 
-const CSS_HREF = '/assets/site.css?v=2', JS_HREF = '/assets/app.js?v=2';
+const CSS_HREF = '/assets/site.css?v=3', JS_HREF = '/assets/app.js?v=2';
 let siteCss = null;
 
 function head(p, ld) {
