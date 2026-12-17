@@ -93,7 +93,7 @@ function editMain(body, js) {
   body = body.replace(/<aside aria-label="Results"/, '<aside data-result aria-label="Results"');
   const acts = { PDF: 'print', CSV: 'csv', Excel: 'xlsx', Print: 'print', Share: 'share', Save: 'save' };
   body = body.replace(/<button type="button" style="cursor:pointer;height:44px;border-radius:12px;([^"]*)">(PDF|CSV|Excel|Print|Share|Save)<\/button>/g,
-    (m, st, l) => '<button type="button" data-act="' + acts[l] + '" style="cursor:pointer;height:44px;border-radius:12px;' + st + '">' + l + '</button>');
+    (m, st, l) => '<button type="button" data-act="' + (l === 'Print' ? 'copy' : acts[l]) + '" style="cursor:pointer;height:44px;border-radius:12px;' + st + '">' + (l === 'Print' ? 'Copy' : l) + '</button>');
   // FAQ: static <details>
   const fi = body.indexOf('<sc-for list="{{faqs}}"'), fe = findCloseTag(body, 'sc-for', body.indexOf('>', fi) + 1);
   body = body.slice(0, fi) + '{{{faqHtml}}}' + body.slice(fe + 9);
@@ -185,8 +185,16 @@ function postAssets(html) {
 
 function toolActs(html) {
   const acts = { 'Copy result': 'copy', 'Copy': 'copy', 'Copy estimate': 'copy', 'PDF': 'print', 'Print': 'print', 'Share': 'share' };
-  return html.replace(/<button type="button" style="flex:1 1 0;cursor:pointer;height:42px;([^"]*)">(Copy result|Copy estimate|Copy|PDF|Print|Share)<\/button>/g,
-    (m, st, l) => '<button type="button" data-act="' + acts[l] + '" style="flex:1 1 0;cursor:pointer;height:42px;' + st + '">' + l + '</button>');
+  html = html.replace(/<button type="button" style="flex:1 1 0;cursor:pointer;height:42px;([^"]*)">(Copy result|Copy estimate|Copy|PDF|Print|Share)<\/button>/g,
+    (m, st, l) => '<button type="button" data-act="' + acts[l] + '" style="flex:1 1 0;cursor:pointer;height:42px;' + st + '">' + (l === 'Print' ? 'PDF' : l) + '</button>');
+  // second row: spreadsheet files and save, after the Share button
+  const sec = 'flex:1 1 0;cursor:pointer;height:34px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#C9D4F2;font:600 12.5px Geist,sans-serif';
+  if (!/data-act="csv"/.test(html)) html = html.replace(/(<button type="button" data-act="share"[^>]*>Share<\/button>)/,
+    '$1<div style="flex:1 1 100%;display:flex;gap:8px">' +
+    '<button type="button" data-act="csv" title="Download a CSV file" style="' + sec + '">CSV</button>' +
+    '<button type="button" data-act="xlsx" title="Download an Excel file" style="' + sec + '">Excel</button>' +
+    '<button type="button" data-act="save" title="Keep these numbers on this device" style="' + sec + '">Save</button></div>');
+  return html;
 }
 
 function schema(p, faqs) {
@@ -217,7 +225,7 @@ function schema(p, faqs) {
   return JSON.stringify({ '@context': 'https://schema.org', '@graph': g }).replace(/</g, '\\u003c');
 }
 
-const CSS_HREF = '/assets/site.css?v=4', JS_HREF = '/assets/app.js?v=2';
+const CSS_HREF = '/assets/site.css?v=5', JS_HREF = '/assets/app.js?v=3';
 let siteCss = null;
 
 function head(p, ld) {
@@ -235,13 +243,20 @@ function head(p, ld) {
 <meta name="theme-color" content="#041C5F">
 <meta property="og:type" content="${p.type === 'article' ? 'article' : 'website'}">
 <meta property="og:site_name" content="TimeAndWage">
-<meta property="og:title" content="${p.title.replace(/ \| TimeAndWage$/, '')}">
+<meta property="og:title" content="${p.title.replace(/ \| TimeAndWage$/, '').replace(/"/g, '&quot;')}">
 <meta property="og:description" content="${p.desc.replace(/"/g, '&quot;')}">
 <meta property="og:url" content="${url}">
 <meta property="og:image" content="${SITE}/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="TimeAndWage: free time card, overtime and paycheck calculators">
+<meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${p.title.replace(/ \| TimeAndWage$/, '').replace(/"/g, '&quot;')}">
+<meta name="twitter:description" content="${p.desc.replace(/"/g, '&quot;')}">
+<meta name="twitter:image" content="${SITE}/og-image.png">
+<meta name="twitter:image:alt" content="TimeAndWage: free time card, overtime and paycheck calculators">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -339,18 +354,54 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
  .toc{position:static!important}
 }
 @media (max-width:480px){ h1{font-size:34px!important} p[style*="font:500 25px"],p[style*="font:500 24px"]{font-size:19px!important} }
+@media screen{#tw-print{display:none!important}}
 @media print{
- body{background:#fff!important}
- body *{visibility:hidden}
- [data-app],[data-app] *{visibility:visible}
- [data-app]{position:absolute;left:0;top:0;width:100%;box-shadow:none!important}
- [data-act],button{display:none!important}
- *{-webkit-print-color-adjust:exact;print-color-adjust:exact;animation:none!important}
+ @page{margin:12mm}
+ html,body{background:#fff!important;margin:0!important;padding:0!important}
+ body>*:not(#tw-print){display:none!important}
+ #tw-print{display:block!important}
 }
+#tw-print{font:400 11.5px/1.45 Geist,Inter,Arial,sans-serif;color:#0B1530;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#tw-print .pt-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:2.5px solid #0054FB;margin-bottom:16px}
+#tw-print .pt-head img{width:160px;height:auto}
+#tw-print .pt-doc{text-align:right}
+#tw-print .pt-doc b{display:block;font-size:19px;color:#041C5F;letter-spacing:-.01em}
+#tw-print .pt-doc span{color:#5B6684;font-size:11px}
+#tw-print .pt-fields,#tw-print .pt-sign{display:grid;grid-template-columns:1fr 1fr;gap:16px 28px;margin:0 0 16px}
+#tw-print .pt-fields div,#tw-print .pt-sign div{border-bottom:1px solid #9AA6C3;height:34px;position:relative}
+#tw-print .pt-fields span,#tw-print .pt-sign span{position:absolute;left:0;bottom:-16px;font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:#5B6684}
+#tw-print .pt-fields span{bottom:auto;top:0}
+#tw-print .pt-sign{grid-template-columns:2fr 1fr;margin-top:34px;gap:30px 28px}
+#tw-print .pt-table{width:100%;border-collapse:collapse;margin:6px 0 16px;font-variant-numeric:tabular-nums}
+#tw-print .pt-table th{background:#041C5F;color:#fff;font-weight:600;font-size:10.5px;text-align:left;padding:8px 10px}
+#tw-print .pt-table th:first-child{border-radius:6px 0 0 0}#tw-print .pt-table th:last-child{border-radius:0 6px 0 0}
+#tw-print .pt-table td{padding:8px 10px;border-bottom:1px solid #E3E8F2}
+#tw-print .pt-table tbody tr:nth-child(even) td{background:#F6F8FC}
+#tw-print .pt-table tr.pt-off td{color:#9AA6C3}
+#tw-print .pt-table tr.pt-wk td{background:#EAF0FF!important;color:#0054FB;font-weight:600;font-size:10px;letter-spacing:.06em;text-transform:uppercase;padding:5px 10px}
+#tw-print .pt-table td:nth-child(n+5),#tw-print .pt-table th:nth-child(n+5){text-align:right}
+#tw-print .pt-table tfoot td{font-weight:700;color:#041C5F;border-top:2px solid #041C5F;border-bottom:0}
+#tw-print .pt-kv td:first-child{color:#5B6684;width:55%}
+#tw-print .pt-kv td{text-align:left!important}#tw-print .pt-kv td:last-child{text-align:right!important;font-weight:600}
+#tw-print .pt-kv i{color:#5B6684;font-style:normal;font-weight:400}
+#tw-print .pt-grid{display:grid;grid-template-columns:1fr 1.25fr;gap:14px;align-items:stretch;margin-bottom:14px;break-inside:avoid}
+#tw-print .pt-hero{background:#EAF0FF;border:1px solid #BFD0FF;border-left:5px solid #0054FB;border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;justify-content:center}
+#tw-print .pt-hero span{font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:#0054FB;font-weight:600}
+#tw-print .pt-hero b{font-size:30px;color:#041C5F;letter-spacing:-.02em;margin-top:4px;font-variant-numeric:tabular-nums}
+#tw-print .pt-dl{margin:0;border:1px solid #E3E8F2;border-radius:10px;padding:4px 14px}
+#tw-print .pt-dl div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid #EEF1F7}
+#tw-print .pt-dl div:last-child{border-bottom:0}
+#tw-print .pt-dl dt{color:#5B6684}#tw-print .pt-dl dd{margin:0;font-weight:600;color:#041C5F;font-variant-numeric:tabular-nums}
+#tw-print .pt-h3{font-size:12px;color:#041C5F;margin:6px 0 2px}
+#tw-print .pt-notes{margin:4px 0 0;padding-left:16px;color:#3A4563;font-size:10.5px}
+#tw-print .pt-foot{display:flex;justify-content:space-between;gap:16px;margin-top:22px;padding-top:9px;border-top:1px solid #E3E8F2;color:#7A85A3;font-size:9.5px}
+
 `;
 fs.mkdirSync(OUT + 'assets', { recursive: true });
 fs.writeFileSync(OUT + 'assets/site.css', FONT_CSS + siteCss.trim() + EXTRA + fs.readFileSync(path.join(__dirname, 'header.css'), 'utf8'));
 fs.copyFileSync(path.join(__dirname, 'app.js'), OUT + 'assets/app.js');
+fs.mkdirSync(OUT + 'assets/img', { recursive: true });
+fs.copyFileSync(path.join(__dirname, 'logo-print.png'), OUT + 'assets/img/logo-print.png');
 
 /* sitemap, robots, llms.txt */
 fs.writeFileSync(OUT + 'sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
