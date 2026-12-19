@@ -418,20 +418,29 @@
     if (bad) { var el = f.querySelector('[name="' + bad + '"]'); el.focus(); toast(bad === 'email' ? 'Please enter a valid email so we can reply' : bad === 'name' ? 'Please add your name' : 'Please write a short message'); return; }
     if (d.get('_honey')) return;
     var label = btn.textContent; btn.disabled = true; btn.textContent = 'Sending…'; btn.style.opacity = '.7';
+    var note = f.querySelector('[data-form-note]');
+    if (!note) { note = document.createElement('div'); note.setAttribute('data-form-note', ''); note.setAttribute('role', 'alert'); f.appendChild(note); }
+    note.style.display = 'none';
+    function fail(text) {
+      btn.disabled = false; btn.textContent = label; btn.style.opacity = '';
+      note.style.cssText = 'display:block;padding:12px 14px;border-radius:12px;background:#FFF4E5;border:1px solid #F5C98B;color:#7A4B00;font-size:14px';
+      note.innerHTML = esc(text) + ' You can also email <a href="mailto:' + to + '">' + to + '</a>.';
+    }
+    var ctl = window.AbortController ? new AbortController() : null, timer = setTimeout(function () { if (ctl) ctl.abort(); }, 15000);
     fetch('https://formsubmit.co/ajax/' + to, {
-      method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, signal: ctl ? ctl.signal : undefined,
       body: JSON.stringify({ name: name, email: email, topic: topic, message: msg, page: location.href, _subject: '[TimeAndWage] ' + topic + ' from ' + name, _replyto: email, _template: 'table', _captcha: 'false' })
-    }).then(function (r) { return r.json().then(function (j) { if (!r.ok || String(j.success) !== 'true') throw new Error(j.message || 'failed'); }); })
-      .then(function () {
+    }).then(function (r) { return r.json().catch(function () { return {}; }); })
+      .then(function (j) {
+        clearTimeout(timer);
+        if (String(j.success) !== 'true') {
+          if (/activat/i.test(j.message || '')) return fail('Our form is being switched on and will accept messages shortly. Please try again in a few minutes.');
+          return fail('Your message could not be sent right now. Please try again.');
+        }
         f.innerHTML = '<div role="status" style="text-align:center;padding:34px 10px"><div style="width:56px;height:56px;margin:0 auto 16px;border-radius:50%;background:#E7F6EF;display:grid;place-items:center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#10A36B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>' +
           '<h2 style="margin:0 0 8px;font:700 24px Geist,sans-serif;color:#041C5F">Message sent</h2><p style="margin:0;color:#5A6478">Thanks, ' + esc(name.split(' ')[0]) + '. We usually reply within two business days at <b>' + esc(email) + '</b>.</p></div>';
       })
-      .catch(function () {
-        btn.disabled = false; btn.textContent = label; btn.style.opacity = '';
-        var body = msg + '\n\n' + name + ' <' + email + '>';
-        toast('Could not send right now. Opening your email app instead');
-        setTimeout(function () { location.href = 'mailto:' + to + '?subject=' + encodeURIComponent('[TimeAndWage] ' + topic) + '&body=' + encodeURIComponent(body); }, 900);
-      });
+      .catch(function () { clearTimeout(timer); fail('Your message could not be sent. Check your connection and try again.'); });
   });
 
   root.TW = TW; root.DCLogic = DCLogic;
