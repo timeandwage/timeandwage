@@ -334,7 +334,7 @@
 
   function runAct(act, cur) {
     var c = cur.c, r = buildReport(cur), link = shareUrl(c), name = 'timeandwage-' + cur.key + '-' + stamp();
-    if (act === 'print') doPrint();
+    if (act === 'print' || act === 'pdf') { if (act === 'pdf') toast('Choose “Save as PDF” as the destination'); setTimeout(doPrint, act === 'pdf' ? 450 : 0); }
     else if (act === 'copy') copy(reportText(r, link)).then(function () { toast('Result copied'); });
     else if (act === 'share') {
       var text = r.headline ? r.title + ': ' + r.headline[0].toLowerCase() + ' ' + r.headline[1] : r.title;
@@ -408,12 +408,30 @@
     upd();
   })();
 
-  /* contact form: open the visitor's email app */
+  /* contact form: send through FormSubmit (AJAX), fall back to the visitor's email app */
   document.addEventListener('submit', function (e) {
-    var f = e.target; if (!f.matches('[data-mailto]')) return;
+    var f = e.target; if (!f.matches('[data-contact]')) return;
     e.preventDefault();
-    var d = new FormData(f), body = (d.get('message') || '') + '\n\n' + (d.get('name') || '') + (d.get('email') ? ' <' + d.get('email') + '>' : '');
-    location.href = 'mailto:' + f.getAttribute('data-mailto') + '?subject=' + encodeURIComponent('[TimeAndWage] ' + (d.get('topic') || 'Message')) + '&body=' + encodeURIComponent(body);
+    var to = f.getAttribute('data-contact'), d = new FormData(f), btn = f.querySelector('button[type="submit"]');
+    var name = (d.get('name') || '').trim(), email = (d.get('email') || '').trim(), msg = (d.get('message') || '').trim(), topic = d.get('topic') || 'Message';
+    var bad = !name ? 'name' : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) ? 'email' : msg.length < 5 ? 'message' : '';
+    if (bad) { var el = f.querySelector('[name="' + bad + '"]'); el.focus(); toast(bad === 'email' ? 'Please enter a valid email so we can reply' : bad === 'name' ? 'Please add your name' : 'Please write a short message'); return; }
+    if (d.get('_honey')) return;
+    var label = btn.textContent; btn.disabled = true; btn.textContent = 'Sending…'; btn.style.opacity = '.7';
+    fetch('https://formsubmit.co/ajax/' + to, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ name: name, email: email, topic: topic, message: msg, page: location.href, _subject: '[TimeAndWage] ' + topic + ' from ' + name, _replyto: email, _template: 'table', _captcha: 'false' })
+    }).then(function (r) { return r.json().then(function (j) { if (!r.ok || String(j.success) !== 'true') throw new Error(j.message || 'failed'); }); })
+      .then(function () {
+        f.innerHTML = '<div role="status" style="text-align:center;padding:34px 10px"><div style="width:56px;height:56px;margin:0 auto 16px;border-radius:50%;background:#E7F6EF;display:grid;place-items:center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#10A36B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>' +
+          '<h2 style="margin:0 0 8px;font:700 24px Geist,sans-serif;color:#041C5F">Message sent</h2><p style="margin:0;color:#5A6478">Thanks, ' + esc(name.split(' ')[0]) + '. We usually reply within two business days at <b>' + esc(email) + '</b>.</p></div>';
+      })
+      .catch(function () {
+        btn.disabled = false; btn.textContent = label; btn.style.opacity = '';
+        var body = msg + '\n\n' + name + ' <' + email + '>';
+        toast('Could not send right now. Opening your email app instead');
+        setTimeout(function () { location.href = 'mailto:' + to + '?subject=' + encodeURIComponent('[TimeAndWage] ' + topic) + '&body=' + encodeURIComponent(body); }, 900);
+      });
   });
 
   root.TW = TW; root.DCLogic = DCLogic;

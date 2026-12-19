@@ -93,7 +93,7 @@ function editMain(body, js) {
   body = body.replace(/<aside aria-label="Results"/, '<aside data-result aria-label="Results"');
   const acts = { PDF: 'print', CSV: 'csv', Excel: 'xlsx', Print: 'print', Share: 'share', Save: 'save' };
   body = body.replace(/<button type="button" style="cursor:pointer;height:44px;border-radius:12px;([^"]*)">(PDF|CSV|Excel|Print|Share|Save)<\/button>/g,
-    (m, st, l) => '<button type="button" data-act="' + (l === 'Print' ? 'copy' : acts[l]) + '" style="cursor:pointer;height:44px;border-radius:12px;' + st + '">' + (l === 'Print' ? 'Copy' : l) + '</button>');
+    (m, st, l) => '<button type="button" data-act="' + (l === 'PDF' ? 'pdf' : acts[l]) + '" style="cursor:pointer;height:44px;border-radius:12px;' + st + '">' + l + '</button>');
   // FAQ: static <details>
   const fi = body.indexOf('<sc-for list="{{faqs}}"'), fe = findCloseTag(body, 'sc-for', body.indexOf('>', fi) + 1);
   body = body.slice(0, fi) + '{{{faqHtml}}}' + body.slice(fe + 9);
@@ -186,13 +186,14 @@ function postAssets(html) {
 function toolActs(html) {
   const acts = { 'Copy result': 'copy', 'Copy': 'copy', 'Copy estimate': 'copy', 'PDF': 'print', 'Print': 'print', 'Share': 'share' };
   html = html.replace(/<button type="button" style="flex:1 1 0;cursor:pointer;height:42px;([^"]*)">(Copy result|Copy estimate|Copy|PDF|Print|Share)<\/button>/g,
-    (m, st, l) => '<button type="button" data-act="' + acts[l] + '" style="flex:1 1 0;cursor:pointer;height:42px;' + st + '">' + (l === 'Print' ? 'PDF' : l) + '</button>');
+    (m, st, l) => '<button type="button" data-act="' + (l === 'PDF' || l === 'Print' ? 'pdf' : acts[l]) + '" style="flex:1 1 0;cursor:pointer;height:42px;' + st + '">' + (l === 'Print' ? 'PDF' : l) + '</button>');
   // second row: spreadsheet files and save, after the Share button
   const sec = 'flex:1 1 0;cursor:pointer;height:34px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#C9D4F2;font:600 12.5px Geist,sans-serif';
   if (!/data-act="csv"/.test(html)) html = html.replace(/(<button type="button" data-act="share"[^>]*>Share<\/button>)/,
     '$1<div style="flex:1 1 100%;display:flex;gap:8px">' +
     '<button type="button" data-act="csv" title="Download a CSV file" style="' + sec + '">CSV</button>' +
     '<button type="button" data-act="xlsx" title="Download an Excel file" style="' + sec + '">Excel</button>' +
+    '<button type="button" data-act="print" title="Print this result" style="' + sec + '">Print</button>' +
     '<button type="button" data-act="save" title="Keep these numbers on this device" style="' + sec + '">Save</button></div>');
   return html;
 }
@@ -225,7 +226,7 @@ function schema(p, faqs) {
   return JSON.stringify({ '@context': 'https://schema.org', '@graph': g }).replace(/</g, '\\u003c');
 }
 
-const CSS_HREF = '/assets/site.css?v=5', JS_HREF = '/assets/app.js?v=3';
+const CSS_HREF = '/assets/site.css?v=5', JS_HREF = '/assets/app.js?v=4';
 let siteCss = null;
 
 function head(p, ld) {
@@ -302,12 +303,14 @@ for (const p of PAGES) {
   html = html.replace('<main ', '<main id="main" ').replace(/<main id="main" id="calc"/, '<main id="main"');
   if (!/id="main"/.test(html)) html = html.replace('</header>', '</header>\n<div id="main"></div>');
   if (p.f === 'Main.dc.html') html = html.replace('<div data-app', '<div id="calc" data-app');
+  if (p.f === 'Privacy.dc.html') html = html.replace('If you send a message, we receive your name, email and message.', 'If you send a message through the contact form, we receive your name, email and message. The form is delivered to our inbox by FormSubmit (formsubmit.co), an email delivery service.');
   if (p.f === 'Contact.dc.html') {
-    html = html.replace('<form class="card rv" onsubmit="return false"', '<form class="card rv" data-mailto="hello@timeandwage.com"');
-    html = html.replace('<input class="f" type="text" placeholder="Jordan Lee">', '<input class="f" type="text" name="name" autocomplete="name" placeholder="Jordan Lee">');
-    html = html.replace('<input class="f" type="email" placeholder="you@example.com">', '<input class="f" type="email" name="email" autocomplete="email" placeholder="you@example.com">');
+    html = html.replace('<form class="card rv" onsubmit="return false"', '<form class="card rv" data-contact="hello@timeandwage.com" novalidate');
+    html = html.replace('<label style="display:block"><span class="lbl">Topic</span>', '<input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"><label style="display:block"><span class="lbl">Topic</span>');
+    html = html.replace('<input class="f" type="text" placeholder="Jordan Lee">', '<input class="f" type="text" name="name" autocomplete="name" required maxlength="100" placeholder="Jordan Lee">');
+    html = html.replace('<input class="f" type="email" placeholder="you@example.com">', '<input class="f" type="email" name="email" autocomplete="email" required maxlength="200" placeholder="you@example.com">');
     html = html.replace('<select class="f">', '<select class="f" name="topic">').replace('<textarea class="f"', '<textarea class="f" name="message" required');
-    html = html.replace('We use your email only to reply.', 'Opens your email app with the message ready to send. We use your email only to reply.');
+    html = html.replace('We use your email only to reply.', 'Your message goes straight to our inbox. We use your email only to reply.');
     html = html.replace('hello@timeandwage.com</p>', '<a href="mailto:hello@timeandwage.com">hello@timeandwage.com</a></p>');
   }
   const ld = schema(p, faqs);
