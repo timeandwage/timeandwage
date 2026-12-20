@@ -397,7 +397,7 @@
       var y = window.scrollY;
       h.classList.toggle('tw-scrolled', y > 8);
       if (Math.abs(y - last) > 6) {
-        if (y > last && y > 140 && !h.contains(document.activeElement)) h.classList.add('tw-hide');
+        if (y > last && y > 140 && !h.contains(document.activeElement) && !h.classList.contains('tw-open') && !h.querySelector('.tw-dd.open')) h.classList.add('tw-hide');
         else h.classList.remove('tw-hide');
         last = y;
       }
@@ -406,6 +406,28 @@
     window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(upd); } }, { passive: true });
     h.addEventListener('focusin', function () { h.classList.remove('tw-hide'); });
     upd();
+  })();
+
+
+  /* main menu: dropdown panels and mobile burger */
+  (function () {
+    var h = document.querySelector('header'); if (!h || !h.querySelector('.tw-nav')) return;
+    var dds = [].slice.call(h.querySelectorAll('[data-dd]')), burger = h.querySelector('.tw-burger');
+    function setDD(dd, on) { dd.classList.toggle('open', on); var b = dd.querySelector('.tw-tog'); if (b) b.setAttribute('aria-expanded', on ? 'true' : 'false'); }
+    function closeAll(except) { dds.forEach(function (d) { if (d !== except) setDD(d, false); }); }
+    function setMenu(on) { h.classList.toggle('tw-open', on); burger.setAttribute('aria-expanded', on ? 'true' : 'false'); burger.setAttribute('aria-label', on ? 'Close menu' : 'Open menu'); if (!on) closeAll(); }
+    dds.forEach(function (dd) {
+      dd.querySelector('.tw-tog').addEventListener('click', function (e) { e.stopPropagation(); var on = !dd.classList.contains('open'); closeAll(dd); setDD(dd, on); });
+      dd.addEventListener('mouseleave', function () { if (window.innerWidth > 960) setDD(dd, false); });
+    });
+    burger.addEventListener('click', function (e) { e.stopPropagation(); setMenu(!h.classList.contains('tw-open')); });
+    document.addEventListener('click', function (e) { if (!h.contains(e.target)) { closeAll(); if (h.classList.contains('tw-open')) setMenu(false); } });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      var open = h.querySelector('.tw-dd.open');
+      if (open) { setDD(open, false); open.querySelector('.tw-tog').focus(); } else if (h.classList.contains('tw-open')) { setMenu(false); burger.focus(); }
+    });
+    h.addEventListener('focusout', function () { setTimeout(function () { if (window.innerWidth > 960 && !h.contains(document.activeElement)) closeAll(); }, 0); });
   })();
 
   /* contact form: send through FormSubmit (AJAX), fall back to the visitor's email app */

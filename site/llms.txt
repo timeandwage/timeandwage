@@ -16,6 +16,8 @@
 ## Guides
 - [How to Calculate Hours Worked](https://timeandwage.com/guides/how-to-calculate-hours-worked/): Subtract clock-in from clock-out, remove unpaid breaks and divide minutes by 60. Worked examples, overnight shifts, which breaks are paid, and the Excel formula.
 - [How Many Weeks Are in a Year?](https://timeandwage.com/guides/how-many-weeks-in-a-year/): A year has 52 weeks and 1 day; a leap year has 52 weeks and 2 days. See weeks for 2024–2030, 53-week years, work weeks after holidays and 53 Friday paydays in 2027.
+- [How Many Hours Is Part-Time?](https://timeandwage.com/guides/how-many-hours-is-part-time/): No federal law sets part-time hours. See the ACA 30-hour and 130-hour rule, the BLS 35-hour line, common schedules, overtime, benefits and yearly pay for part-time work.
+- [Exempt vs Non-Exempt: What It Means for Your Pay](https://timeandwage.com/guides/exempt-vs-non-exempt/): Non-exempt workers earn overtime after 40 hours; exempt workers do not. Learn the salary basis, $684-a-week salary level and duties tests, exemption types and salaried overtime math.
 
 ## About
 - [About and author](https://timeandwage.com/about/)

@@ -1,6 +1,7 @@
 /* Build the TimeAndWage static site from the design files. */
 const fs = require('fs'), path = require('path');
 const TW = require('./app.js');
+const nav = require('./nav.js');
 global.DCLogic = TW.DCLogic;
 const SRC = path.join(__dirname, '../design/'), OUT = path.join(__dirname, '../site/'), SITE = 'https://timeandwage.com';
 const TODAY = '2026-12-17';
@@ -25,7 +26,7 @@ const PAGES = [
   { f: 'Pto.dc.html', url: '/pto-calculator/', key: 'pto', name: 'PTO Calculator', type: 'tool',
     title: 'PTO Calculator: Accrual per Hour, Pay Period and Payout | TimeAndWage',
     desc: 'Calculate PTO accrual per hour worked, per pay period or per year. Project your balance with an accrual cap and estimate the payout value of unused PTO.' },
-  { f: 'Guide.dc.html', url: GUIDE, key: 'guide-hours', name: 'How to Calculate Hours Worked', type: 'article',
+  { f: 'Guide.dc.html', url: GUIDE, key: 'guide-hours', name: 'How to Calculate Hours Worked', type: 'article', parent: ['Guides', '/guides/'], img: 'how-to-calculate-hours-worked',
     title: 'How to Calculate Hours Worked: Breaks, Overnight and Excel | TimeAndWage',
     desc: 'Subtract clock-in from clock-out, remove unpaid breaks and divide minutes by 60. Worked examples, overnight shifts, which breaks are paid, and the Excel formula.' },
   { f: 'HoursFromNow.dc.html', url: '/hours-from-now/', key: 'hours-from-now', name: 'Hours From Now Calculator', type: 'tool', date: '2026-12-21',
@@ -37,9 +38,18 @@ const PAGES = [
   { f: 'HoursFromNow72.dc.html', url: '/hours-from-now/72-hours/', key: 'hours-from-now-72', name: '72 Hours From Now', type: 'tool', parent: ['Hours from now', '/hours-from-now/'], date: '2026-12-21',
     title: '72 Hours From Now: Date and Time in 3 Days | TimeAndWage',
     desc: '72 hours from now is exactly 3 days later at the same clock time. See the live date, every weekday, 72 hours vs 3 business days, and 72 work hours of overtime.' },
-  { f: 'WeeksInYear.dc.html', url: '/guides/how-many-weeks-in-a-year/', key: 'guide-weeks', name: 'How Many Weeks Are in a Year?', type: 'article', parent: ['Guides', GUIDE], date: '2026-12-21',
+  { f: 'WeeksInYear.dc.html', url: '/guides/how-many-weeks-in-a-year/', key: 'guide-weeks', name: 'How Many Weeks Are in a Year?', type: 'article', parent: ['Guides', '/guides/'], img: 'how-many-weeks-in-a-year', date: '2026-12-21',
     title: 'How Many Weeks in a Year? 2027 Weeks, Work Weeks and Paychecks | TimeAndWage',
     desc: 'A year has 52 weeks and 1 day; a leap year has 52 weeks and 2 days. See weeks for 2024–2030, 53-week years, work weeks after holidays and 53 Friday paydays in 2027.' },
+  { f: 'GuidesHub.dc.html', url: '/guides/', key: 'guides', name: 'Guides', type: 'hub', img: 'guides', date: '2026-12-21',
+    title: 'Hours and Pay Guides: Part-Time, Overtime, Work Weeks | TimeAndWage',
+    desc: 'Guides to U.S. hours and pay: how to calculate hours worked, part-time hours, exempt vs non-exempt status and weeks in a year, each with the math and official sources.' },
+  { f: 'PartTime.dc.html', url: '/guides/how-many-hours-is-part-time/', key: 'guide-part-time', name: 'How Many Hours Is Part-Time?', type: 'article', parent: ['Guides', '/guides/'], img: 'how-many-hours-is-part-time', date: '2026-12-21',
+    title: 'How Many Hours Is Part-Time? ACA 30 Hours vs BLS 35 Hours | TimeAndWage',
+    desc: 'No federal law sets part-time hours. See the ACA 30-hour and 130-hour rule, the BLS 35-hour line, common schedules, overtime, benefits and yearly pay for part-time work.' },
+  { f: 'Exempt.dc.html', url: '/guides/exempt-vs-non-exempt/', key: 'guide-exempt', name: 'Exempt vs Non-Exempt: What It Means for Your Pay', type: 'article', parent: ['Guides', '/guides/'], img: 'exempt-vs-non-exempt', date: '2026-12-21',
+    title: 'Exempt vs Non-Exempt Employees: 2026 Rules and the $684 Test | TimeAndWage',
+    desc: 'Non-exempt workers earn overtime after 40 hours; exempt workers do not. Learn the salary basis, $684-a-week salary level and duties tests, exemption types and salaried overtime math.' },
   { f: 'About.dc.html', url: '/about/', key: 'about', name: 'About', type: 'about',
     title: 'About TimeAndWage and Founder Afzaal Zafar',
     desc: 'TimeAndWage is a free site of U.S. wage and hour calculators built and tested by Afzaal Zafar, with every rule linked to its official source.' },
@@ -59,7 +69,7 @@ const PAGES = [
 
 const LINKS = {
   'Time card': '/', 'Hours': '/hours-and-minutes-calculator/', 'Overtime': '/overtime-calculator/', 'PTO': '/pto-calculator/',
-  'Guides': GUIDE, 'Start my time card': '/#calc', 'Time card calculator': '/', 'Hours & minutes calculator': '/hours-and-minutes-calculator/',
+  'Guides': '/guides/', 'Start my time card': '/#calc', 'Time card calculator': '/', 'Hours & minutes calculator': '/hours-and-minutes-calculator/',
   'Hours to decimal': '/hours-to-decimal-calculator/', 'Overtime calculator': '/overtime-calculator/', 'No tax on overtime': '/no-tax-on-overtime-calculator/',
   'PTO calculator': '/pto-calculator/', 'About': '/about/', 'Methodology': '/methodology/', 'Contact': '/contact/', 'Privacy': '/privacy-policy/',
   'Terms': '/terms/', 'How our calculators work': '/methodology/', 'About the author': '/about/#founder', 'Contact Afzaal': '/contact/',
@@ -228,19 +238,21 @@ function schema(p, faqs) {
     g.push(person);
   }
   if (p.type === 'article') {
-    g.push({ '@type': 'Article', headline: p.name, description: p.desc, url, mainEntityOfPage: url, datePublished: p.date || TODAY, dateModified: p.date || TODAY, image: SITE + '/og-image.png',
+    g.push({ '@type': 'Article', headline: p.name, description: p.desc, url, mainEntityOfPage: url, datePublished: p.date || TODAY, dateModified: p.date || TODAY, image: { '@type': 'ImageObject', url: SITE + '/assets/img/guides/' + p.img + '.png', width: 1200, height: 630 },
       author: { '@id': SITE + '/about/#afzaal' }, publisher: { '@id': SITE + '/#org' } });
     g.push(person);
   }
   if (p.type === 'about') g.push({ '@type': 'AboutPage', url, mainEntity: { '@id': SITE + '/#org' } }, Object.assign({}, person, { description: 'Semantic SEO expert working in SEO, AI search optimization, AI automation and AI tools. Builds and tests the calculators on TimeAndWage.' }));
+  if (p.type === 'hub') g.push({ '@type': 'CollectionPage', name: p.name, url, description: p.desc, isPartOf: { '@id': SITE + '/#website' }, mainEntity: { '@type': 'ItemList', itemListElement: PAGES.filter((x) => x.type === 'article').map((x, i) => ({ '@type': 'ListItem', position: i + 1, url: SITE + x.url, name: x.name })) } });
   if (p.type === 'contact') g.push({ '@type': 'ContactPage', url, mainEntity: { '@id': SITE + '/#org' } });
   if (faqs && faqs.length) g.push({ '@type': 'FAQPage', mainEntity: faqs.map((q) => ({ '@type': 'Question', name: q[0], acceptedAnswer: { '@type': 'Answer', text: q[1] } })) });
   return JSON.stringify({ '@context': 'https://schema.org', '@graph': g }).replace(/</g, '\\u003c');
 }
 
-const CSS_HREF = '/assets/site.css?v=5', JS_HREF = '/assets/app.js?v=5';
+const CSS_HREF = '/assets/site.css?v=6', JS_HREF = '/assets/app.js?v=6';
 let siteCss = null;
 
+const OGI = (p) => p.img ? SITE + '/assets/img/guides/' + p.img + '.png' : SITE + '/og-image.png';
 function head(p, ld) {
   const url = SITE + p.url;
   return `<!doctype html>
@@ -254,22 +266,22 @@ function head(p, ld) {
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="author" content="Afzaal Zafar">
 <meta name="theme-color" content="#041C5F">
-<meta property="og:type" content="${p.type === 'article' ? 'article' : 'website'}">
+<meta property="og:type" content="${p.type === 'article' ? 'article' : 'website'}">${p.type === 'article' ? `\n<meta property="article:published_time" content="${p.date || TODAY}">\n<meta property="article:author" content="${SITE}/about/">` : ''}
 <meta property="og:site_name" content="TimeAndWage">
 <meta property="og:title" content="${p.title.replace(/ \| TimeAndWage$/, '').replace(/"/g, '&quot;')}">
 <meta property="og:description" content="${p.desc.replace(/"/g, '&quot;')}">
 <meta property="og:url" content="${url}">
-<meta property="og:image" content="${SITE}/og-image.png">
+<meta property="og:image" content="${OGI(p)}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:type" content="image/png">
-<meta property="og:image:alt" content="TimeAndWage: free time card, overtime and paycheck calculators">
+<meta property="og:image:alt" content="${p.img ? p.name.replace(/"/g, '&quot;') : 'TimeAndWage: free time card, overtime and paycheck calculators'}">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${p.title.replace(/ \| TimeAndWage$/, '').replace(/"/g, '&quot;')}">
 <meta name="twitter:description" content="${p.desc.replace(/"/g, '&quot;')}">
-<meta name="twitter:image" content="${SITE}/og-image.png">
-<meta name="twitter:image:alt" content="TimeAndWage: free time card, overtime and paycheck calculators">
+<meta name="twitter:image" content="${OGI(p)}">
+<meta name="twitter:image:alt" content="${p.img ? p.name.replace(/"/g, '&quot;') : 'TimeAndWage: free time card, overtime and paycheck calculators'}">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -312,6 +324,7 @@ for (const p of PAGES) {
   let html = TW.render(body, Object.assign(Object.create(null), vals), null);
   html = postAssets(postLinks(html));
   if (p.type === 'tool') html = toolActs(html);
+  html = html.replace(/(<header[\s\S]*?)<nav[\s\S]*?<\/nav>/, (m, a) => a + nav(p));
   html = html.replace('<main ', '<main id="main" ').replace(/<main id="main" id="calc"/, '<main id="main"');
   if (!/id="main"/.test(html)) html = html.replace('</header>', '</header>\n<div id="main"></div>');
   if (p.f === 'Main.dc.html') html = html.replace('<div data-app', '<div id="calc" data-app');
@@ -325,7 +338,9 @@ for (const p of PAGES) {
     html = html.replace('We use your email only to reply.', 'Your message goes straight to our inbox. We use your email only to reply.');
     html = html.replace('hello@timeandwage.com</p>', '<a href="mailto:hello@timeandwage.com">hello@timeandwage.com</a></p>');
   }
-  html = html.replace('<a href="/hours-to-decimal-calculator/" style="color:#AEB8D6">Hours to decimal</a></div>', '<a href="/hours-to-decimal-calculator/" style="color:#AEB8D6">Hours to decimal</a><a href="/hours-from-now/" style="color:#AEB8D6">Hours from now</a></div>\n<div style="display:flex;flex-direction:column;gap:8px"><span style="color:#fff;font-weight:600">Guides</span><a href="/guides/how-to-calculate-hours-worked/" style="color:#AEB8D6">Hours worked</a><a href="/guides/how-many-weeks-in-a-year/" style="color:#AEB8D6">Weeks in a year</a></div>');
+  html = html.replace('<a href="/hours-to-decimal-calculator/" style="color:#AEB8D6">Hours to decimal</a></div>', '<a href="/hours-to-decimal-calculator/" style="color:#AEB8D6">Hours to decimal</a><a href="/hours-from-now/" style="color:#AEB8D6">Hours from now</a></div>\n<div style="display:flex;flex-direction:column;gap:8px"><span style="color:#fff;font-weight:600">Guides</span><a href="/guides/how-to-calculate-hours-worked/" style="color:#AEB8D6">Hours worked</a><a href="/guides/how-many-weeks-in-a-year/" style="color:#AEB8D6">Weeks in a year</a><a href="/guides/how-many-hours-is-part-time/" style="color:#AEB8D6">Part-time hours</a><a href="/guides/exempt-vs-non-exempt/" style="color:#AEB8D6">Exempt vs non-exempt</a><a href="/guides/" style="color:#fff">All guides</a></div>');
+  if (p.type === 'article' && p.img && !html.includes('/assets/img/guides/')) html = html.replace(/(<article class="prose"[^>]*>)/, '$1<figure style="margin:0 0 30px"><img src="/assets/img/guides/' + p.img + '.webp" alt="' + p.name + '" width="1200" height="630" style="display:block;width:100%;height:auto;border-radius:20px;border:1px solid #E1E6F0"></figure>');
+  if (p.type === 'article') html = html.replace(/(<span style="color:#7088C4">\/<\/span>) Guides \/ /, '$1 <a href="/guides/" style="color:inherit;text-decoration:none">Guides</a> <span style="color:#7088C4">/</span> ');
   const ld = schema(p, faqs);
   let tail = '';
   if (tpl) {
@@ -356,9 +371,6 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
 .prose a,.card a{color:#0047D6}
 @media (max-width:760px){
  header>div{padding:12px 16px!important}
- header nav{width:100%;flex-wrap:nowrap!important;overflow-x:auto;gap:18px!important;font-size:13px!important;padding-bottom:2px;scrollbar-width:none}
- header nav a{white-space:nowrap}
- header nav a:last-child{display:none}
  [style*="width:330px"]{width:100%!important;max-width:330px}
  .float1{left:0!important}.float2{right:0!important}
  h1{font-size:40px!important;line-height:1.08!important}
