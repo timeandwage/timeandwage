@@ -9,9 +9,13 @@
 - [Overtime Calculator](https://timeandwage.com/overtime-calculator/): Calculate overtime pay at 1.5× or 2×, and include bonuses and shift differentials in the weighted regular rate that federal overtime rules require.
 - [No Tax on Overtime Calculator](https://timeandwage.com/no-tax-on-overtime-calculator/): Estimate the federal overtime deduction: only the half-time premium counts, capped at $12,500 ($25,000 joint) and reduced above $150,000 MAGI. See your real tax saving.
 - [PTO Calculator](https://timeandwage.com/pto-calculator/): Calculate PTO accrual per hour worked, per pay period or per year. Project your balance with an accrual cap and estimate the payout value of unused PTO.
+- [Hours From Now Calculator](https://timeandwage.com/hours-from-now/): Add hours and minutes to the current time or any start time and see the clock time, date and weekday. Count hours ago, and add a break to see when a shift ends.
+- [8 Hours From Now](https://timeandwage.com/hours-from-now/8-hours/): The exact time 8 hours from now, plus a table for every start hour, 8-hour shift end times with lunch, and the time 8 hours ago.
+- [72 Hours From Now](https://timeandwage.com/hours-from-now/72-hours/): 72 hours from now is exactly 3 days later at the same clock time. See the live date, every weekday, 72 hours vs 3 business days, and 72 work hours of overtime.
 
 ## Guides
 - [How to Calculate Hours Worked](https://timeandwage.com/guides/how-to-calculate-hours-worked/): Subtract clock-in from clock-out, remove unpaid breaks and divide minutes by 60. Worked examples, overnight shifts, which breaks are paid, and the Excel formula.
+- [How Many Weeks Are in a Year?](https://timeandwage.com/guides/how-many-weeks-in-a-year/): A year has 52 weeks and 1 day; a leap year has 52 weeks and 2 days. See weeks for 2024–2030, 53-week years, work weeks after holidays and 53 Friday paydays in 2027.
 
 ## About
 - [About and author](https://timeandwage.com/about/)

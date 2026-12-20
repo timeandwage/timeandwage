@@ -28,6 +28,18 @@ const PAGES = [
   { f: 'Guide.dc.html', url: GUIDE, key: 'guide-hours', name: 'How to Calculate Hours Worked', type: 'article',
     title: 'How to Calculate Hours Worked: Breaks, Overnight and Excel | TimeAndWage',
     desc: 'Subtract clock-in from clock-out, remove unpaid breaks and divide minutes by 60. Worked examples, overnight shifts, which breaks are paid, and the Excel formula.' },
+  { f: 'HoursFromNow.dc.html', url: '/hours-from-now/', key: 'hours-from-now', name: 'Hours From Now Calculator', type: 'tool', date: '2026-12-21',
+    title: 'Hours From Now Calculator: What Time Will It Be? | TimeAndWage',
+    desc: 'Add hours and minutes to the current time or any start time and see the clock time, date and weekday. Count hours ago, and add a break to see when a shift ends.' },
+  { f: 'HoursFromNow8.dc.html', url: '/hours-from-now/8-hours/', key: 'hours-from-now-8', name: '8 Hours From Now', type: 'tool', parent: ['Hours from now', '/hours-from-now/'], date: '2026-12-21',
+    title: '8 Hours From Now: What Time Will It Be in 8 Hours? | TimeAndWage',
+    desc: 'The exact time 8 hours from now, plus a table for every start hour, 8-hour shift end times with lunch, and the time 8 hours ago.' },
+  { f: 'HoursFromNow72.dc.html', url: '/hours-from-now/72-hours/', key: 'hours-from-now-72', name: '72 Hours From Now', type: 'tool', parent: ['Hours from now', '/hours-from-now/'], date: '2026-12-21',
+    title: '72 Hours From Now: Date and Time in 3 Days | TimeAndWage',
+    desc: '72 hours from now is exactly 3 days later at the same clock time. See the live date, every weekday, 72 hours vs 3 business days, and 72 work hours of overtime.' },
+  { f: 'WeeksInYear.dc.html', url: '/guides/how-many-weeks-in-a-year/', key: 'guide-weeks', name: 'How Many Weeks Are in a Year?', type: 'article', parent: ['Guides', GUIDE], date: '2026-12-21',
+    title: 'How Many Weeks in a Year? 2027 Weeks, Work Weeks and Paychecks | TimeAndWage',
+    desc: 'A year has 52 weeks and 1 day; a leap year has 52 weeks and 2 days. See weeks for 2024–2030, 53-week years, work weeks after holidays and 53 Friday paydays in 2027.' },
   { f: 'About.dc.html', url: '/about/', key: 'about', name: 'About', type: 'about',
     title: 'About TimeAndWage and Founder Afzaal Zafar',
     desc: 'TimeAndWage is a free site of U.S. wage and hour calculators built and tested by Afzaal Zafar, with every rule linked to its official source.' },
@@ -148,7 +160,7 @@ function editMain(body, js) {
 function postLinks(html) {
   // remove pages that do not exist yet
   html = html.replace(/<a href="#" style="color:#AEB8D6;text-decoration:none">Paycheck<\/a>/g, '');
-  html = html.replace(/<a href="#" class="lift"[^>]*>(?:(?!<\/a>).)*?Hourly paycheck(?:(?!<\/a>).)*?<\/a>/gs, '');
+  html = html.replace(/<a href="#" class="lift"([^>]*)>((?:(?!<\/a>).)*?)Hourly paycheck((?:(?!<\/a>).)*?)<\/a>/gs, (m, a, b, c) => '<a href="/hours-from-now/" class="lift"' + a + '>' + b + 'Hours from now' + c.replace('Take-home pay', 'What time it will be') + '</a>');
   html = html.replace(/Read the (time card|overtime|overtime tax|PTO) guide/g, (m, k) => k === 'time card' ? 'Read the hours worked guide' : 'How our calculators work');
   const keys = Object.keys(LINKS).sort((a, b) => b.length - a.length);
   html = html.replace(/<a href="#"([^>]*)>([\s\S]*?)<\/a>/g, (m, attrs, inner) => {
@@ -216,7 +228,7 @@ function schema(p, faqs) {
     g.push(person);
   }
   if (p.type === 'article') {
-    g.push({ '@type': 'Article', headline: p.name, description: p.desc, url, mainEntityOfPage: url, datePublished: TODAY, dateModified: TODAY, image: SITE + '/og-image.png',
+    g.push({ '@type': 'Article', headline: p.name, description: p.desc, url, mainEntityOfPage: url, datePublished: p.date || TODAY, dateModified: p.date || TODAY, image: SITE + '/og-image.png',
       author: { '@id': SITE + '/about/#afzaal' }, publisher: { '@id': SITE + '/#org' } });
     g.push(person);
   }
@@ -271,7 +283,7 @@ function head(p, ld) {
 `;
 }
 
-const sitemap = [];
+const sitemap = [], lastmod = {};
 for (const p of PAGES) {
   const raw = fs.readFileSync(SRC + p.f, 'utf8');
   if (!siteCss && p.f === 'Hours.dc.html') siteCss = /<style>([\s\S]*?)<\/style>/.exec(raw)[1];
@@ -313,6 +325,7 @@ for (const p of PAGES) {
     html = html.replace('We use your email only to reply.', 'Your message goes straight to our inbox. We use your email only to reply.');
     html = html.replace('hello@timeandwage.com</p>', '<a href="mailto:hello@timeandwage.com">hello@timeandwage.com</a></p>');
   }
+  html = html.replace('<a href="/hours-to-decimal-calculator/" style="color:#AEB8D6">Hours to decimal</a></div>', '<a href="/hours-to-decimal-calculator/" style="color:#AEB8D6">Hours to decimal</a><a href="/hours-from-now/" style="color:#AEB8D6">Hours from now</a></div>\n<div style="display:flex;flex-direction:column;gap:8px"><span style="color:#fff;font-weight:600">Guides</span><a href="/guides/how-to-calculate-hours-worked/" style="color:#AEB8D6">Hours worked</a><a href="/guides/how-many-weeks-in-a-year/" style="color:#AEB8D6">Weeks in a year</a></div>');
   const ld = schema(p, faqs);
   let tail = '';
   if (tpl) {
@@ -324,7 +337,7 @@ for (const p of PAGES) {
   const doc = head(p, ld) + html.trim() + '\n' + tail + '</body>\n</html>\n';
   const dir = OUT + p.url; fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, 'index.html'), doc);
-  sitemap.push(p.url);
+  sitemap.push(p.url); lastmod[p.url] = p.date || TODAY;
   console.log(p.url.padEnd(40), (doc.length / 1024).toFixed(1) + ' KB', 'faqs:' + faqs.length, tpl ? 'live' : 'static', (html.match(/href="#"/g) || []).length ? 'UNLINKED:' + (html.match(/href="#"/g) || []).length : '');
 }
 
@@ -408,7 +421,7 @@ fs.copyFileSync(path.join(__dirname, 'logo-print.png'), OUT + 'assets/img/logo-p
 
 /* sitemap, robots, llms.txt */
 fs.writeFileSync(OUT + 'sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-  sitemap.map((u) => `  <url><loc>${SITE}${u}</loc><lastmod>${TODAY}</lastmod></url>`).join('\n') + '\n</urlset>\n');
+  sitemap.map((u) => `  <url><loc>${SITE}${u}</loc><lastmod>${lastmod[u]}</lastmod></url>`).join('\n') + '\n</urlset>\n');
 fs.writeFileSync(OUT + 'robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
 fs.writeFileSync(OUT + 'llms.txt', `# TimeAndWage
 
@@ -418,7 +431,7 @@ fs.writeFileSync(OUT + 'llms.txt', `# TimeAndWage
 ` + PAGES.filter((p) => p.type === 'tool').map((p) => `- [${p.name}](${SITE}${p.url}): ${p.desc}`).join('\n') + `
 
 ## Guides
-- [How to Calculate Hours Worked](${SITE}${GUIDE}): ${PAGES[6].desc}
+` + PAGES.filter((p) => p.type === 'article').map((p) => `- [${p.name}](${SITE}${p.url}): ${p.desc}`).join('\n') + `
 
 ## About
 - [About and author](${SITE}/about/)
