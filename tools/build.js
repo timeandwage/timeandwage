@@ -435,6 +435,7 @@ fs.copyFileSync(path.join(__dirname, 'logo-print.png'), OUT + 'assets/img/logo-p
 fs.writeFileSync(OUT + 'sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   sitemap.map((u) => `  <url><loc>${SITE}${u}</loc><lastmod>${lastmod[u]}</lastmod></url>`).join('\n') + '\n</urlset>\n');
 fs.writeFileSync(OUT + 'robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
+fs.writeFileSync(OUT + 'ads.txt', 'google.com, pub-9311163528373573, DIRECT, f08c47fec0942fa0\n');
 fs.writeFileSync(OUT + 'llms.txt', `# TimeAndWage
 
 > Free U.S. wage and hour calculators: time cards, hours and minutes, decimal hours, overtime (including the weighted regular rate), the no tax on overtime deduction and PTO accrual. Built and tested by Afzaal Zafar. Every legal or tax rule links to its official source (U.S. DOL, IRS, state law). Results are estimates, not payroll, tax or legal advice.
