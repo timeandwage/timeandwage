@@ -261,6 +261,12 @@ function head(p, ld) {
   return `<!doctype html>
 <html lang="en-US">
 <head>
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KZC6XT4X"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${p.title}</title>
