@@ -9,7 +9,8 @@ IMGS = {
  'how-many-weeks-in-a-year': ('Guide · Work calendar', 'How Many Weeks<br>Are in a Year?', '365 ÷ 7 = 52 weeks + 1 day', [('2027', '52 weeks'), ('WORK WEEKS', '50'), ('FRIDAYS', '53')], ('LEAP YEAR', '52 + 2 days')),
  'how-many-hours-is-part-time': ('Guide · Work hours', 'How Many Hours<br>Is Part-Time?', 'No federal number. Two federal lines matter.', [('FLSA', 'Not defined'), ('ACA FULL-TIME', '30 h / week'), ('BLS FULL-TIME', '35 h / week')], ('TYPICAL PART-TIME', '20–29 h')),
  'exempt-vs-non-exempt': ('Guide · Overtime rules', 'Exempt vs<br>Non-Exempt', 'Salary basis + salary level + duties', [('SALARY LEVEL', '$684 / week'), ('PER YEAR', '$35,568'), ('NON-EXEMPT OT', '1.5× over 40 h')], ('CALIFORNIA 2026', '$70,304')),
- 'guides': ('TimeAndWage Guides', 'Hours and Pay,<br>Explained', 'Answer first. Worked examples. Official sources.', [('HOURS WORKED', 'Guide'), ('PART-TIME', 'Guide'), ('EXEMPT STATUS', 'Guide')], ('WEEKS IN 2027', '52 + 1 day')),
+ 'how-to-calculate-overtime-pay': ('Guide · Overtime pay', 'How to Calculate<br>Overtime Pay', 'Regular rate × 1.5 × hours over 40', [('RATE', '$20.00 / h'), ('OVERTIME RATE', '$30.00 / h'), ('46 HOURS', '40 + 6 OT')], ('WEEK TOTAL', '$980.00')),
+ 'guides': ('TimeAndWage Guides', 'Hours and Pay,<br>Explained', 'Answer first. Worked examples. Official sources.', [('OVERTIME PAY', 'Guide'), ('PART-TIME', 'Guide'), ('EXEMPT STATUS', 'Guide')], ('WEEKS IN 2027', '52 + 1 day')),
 }
 def html(k, title, sub, rows, total):
     r = ''.join(f'<div class="row"><span>{a}</span><b>{b}</b></div>' for a, b in rows)

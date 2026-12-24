@@ -25,7 +25,7 @@ const TOOLS = [
 const GUIDES = [
   ['Hours & time', [['/guides/how-to-calculate-hours-worked/', 'book', 'How to calculate hours worked', 'Breaks, overnight shifts, Excel'], ['/guides/how-many-weeks-in-a-year/', 'cal', 'How many weeks in a year', 'Work weeks and paychecks in 2027'],
     ['/guides/how-many-hours-is-part-time/', 'half', 'How many hours is part-time', 'BLS 35 hours, ACA 30 hours']]],
-  ['Pay rules', [['/guides/exempt-vs-non-exempt/', 'badge', 'Exempt vs non-exempt', 'Who gets overtime, the $684 test']]]
+  ['Pay rules', [['/guides/how-to-calculate-overtime-pay/', 'ot', 'How to calculate overtime pay', 'Time and a half, worked examples'], ['/guides/exempt-vs-non-exempt/', 'badge', 'Exempt vs non-exempt', 'Who gets overtime, the $684 test']]]
 ];
 
 function items(cols, cur) {
@@ -45,7 +45,7 @@ module.exports = function nav(p) {
       : `<button type="button" class="tw-top tw-tog tw-btn" aria-expanded="false" aria-controls="tw-${key}"${sec === key ? ' data-current' : ''}>${label}${CHEV}</button>`) +
     `<div class="tw-mega" id="tw-${key}" role="region" aria-label="${label}"><div class="tw-mega-in">${panel}</div></div></div>`;
   const tools = items(TOOLS, cur) + promo('Free · No sign-up', 'Every result shows the rule behind it', 'Calculators follow U.S. wage-and-hour rules and link to the official source.', ['FLSA overtime', 'California rules', 'IRS deduction', 'Payroll rounding'], '/methodology/', 'How our calculators work');
-  const guides = items(GUIDES, cur) + promo('Guides', 'Plain answers to hours and pay questions', 'Answer first, worked examples, and the official source for every rule.', ['Hours worked', 'Part-time', 'Exempt status', 'Pay periods'], '/guides/', 'See all guides');
+  const guides = items(GUIDES, cur) + promo('Guides', 'Plain answers to hours and pay questions', 'Answer first, worked examples, and the official source for every rule.', ['Overtime pay', 'Hours worked', 'Part-time', 'Exempt status'], '/guides/', 'See all guides');
   return `<nav class="tw-nav" aria-label="Main">` +
     `<button type="button" class="tw-burger" aria-expanded="false" aria-controls="tw-menu" aria-label="Open menu"><span></span><span></span><span></span></button>` +
     `<div class="tw-menu" id="tw-menu">` + top('/', 'Home', 'home') + dd('tools', 'Tools', null, tools) + dd('guides', 'Guides', '/guides/', guides) +

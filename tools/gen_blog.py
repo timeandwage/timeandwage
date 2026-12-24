@@ -147,6 +147,7 @@ def exempt():
 
 # ======================= HUB =======================
 POSTS = [
+    ('/guides/how-to-calculate-overtime-pay/', 'how-to-calculate-overtime-pay', 'Overtime pay', 'How to Calculate Overtime Pay: Time and a Half Formula', 'The 1.5× formula, a rate table, and worked examples for bonuses, two rates, biweekly pay and double time.', 'Dec 25, 2026', '9 min'),
     ('/guides/exempt-vs-non-exempt/', 'exempt-vs-non-exempt', 'Overtime rules', 'Exempt vs Non-Exempt: What It Means for Your Pay', 'The salary basis, $684 salary level and duties tests, and overtime math for salaried workers.', 'Dec 21, 2026', '8 min'),
     ('/guides/how-many-hours-is-part-time/', 'how-many-hours-is-part-time', 'Work hours', 'How Many Hours Is Part-Time?', 'Why no federal number exists, and how the ACA 30-hour and BLS 35-hour lines work.', 'Dec 21, 2026', '7 min'),
     ('/guides/how-many-weeks-in-a-year/', 'how-many-weeks-in-a-year', 'Work calendar', 'How Many Weeks Are in a Year?', 'Weeks in 2024–2030, 53-week years, work weeks and 53 Friday paydays in 2027.', 'Dec 21, 2026', '6 min'),
